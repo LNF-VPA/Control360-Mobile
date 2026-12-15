@@ -56,6 +56,14 @@ internal data class OrderDraft(
 
     // Total acumulado del pedido
     val total: BigDecimal get() = lines.sumOf { it.subtotal }
+
+    //
+    val discount: BigDecimal
+        get() = if (rawTotal > BigDecimal("500")) {
+            rawTotal.multiply(BigDecimal("0.10"))
+        } else {
+            BigDecimal.ZERO
+        }
 }
 
 internal data class NewOrderUi(
