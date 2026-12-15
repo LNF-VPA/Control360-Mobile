@@ -26,12 +26,24 @@ internal data class DraftLine(
     val stock: Int,
     val quantity: String = "1",
 ) {
+    // Subtotal de la línea según precio y cantidad
     val subtotal: BigDecimal
         get() {
             val p = price.toBigDecimalOrNull() ?: BigDecimal.ZERO
             val q = (quantity.toIntOrNull() ?: 0).coerceAtLeast(0).toBigDecimal()
             return p * q
         }
+
+    // Error de cantidad: vacía/no numérica, <= 0 o mayor al stock
+    fun quantityError(): String? {
+        val qty = quantity.toIntOrNull() ?: return "Ingresa una cantidad mayor a 0"
+        val maxQty = minOf(stock, 99_999)
+        return when {
+            qty <= 0 -> "La cantidad debe ser mayor a 0"
+            qty > maxQty -> "Máximo disponible: $maxQty"
+            else -> null
+        }
+    }
 }
 
 internal data class OrderDraft(
@@ -39,8 +51,10 @@ internal data class OrderDraft(
     val lines: List<DraftLine> = emptyList(),
     val requestKey: String? = null,
 ) {
-    val valid: Boolean get() = customer != null && lines.isNotEmpty() &&
-            lines.all { line -> line.quantity.toIntOrNull()?.let { it in 1..minOf(line.stock, 99_999) } == true }
+    // Pedido válido solo si hay cliente, líneas y ninguna línea tiene error de cantidad
+    val valid: Boolean get() = customer != null && lines.isNotEmpty() && lines.all { it.quantityError() == null }
+
+    // Total acumulado del pedido
     val total: BigDecimal get() = lines.sumOf { it.subtotal }
 }
 
