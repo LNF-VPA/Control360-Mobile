@@ -9,6 +9,7 @@ import com.tecsup.control360mobile.domain.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import java.util.UUID
 
 internal class OrderProductsViewModel(repository: Control360Repository) :
@@ -24,14 +25,23 @@ internal data class DraftLine(
     val price: String,
     val stock: Int,
     val quantity: String = "1",
-)
+) {
+    val subtotal: BigDecimal
+        get() {
+            val p = price.toBigDecimalOrNull() ?: BigDecimal.ZERO
+            val q = (quantity.toIntOrNull() ?: 0).coerceAtLeast(0).toBigDecimal()
+            return p * q
+        }
+}
+
 internal data class OrderDraft(
     val customer: Customer? = null,
     val lines: List<DraftLine> = emptyList(),
     val requestKey: String? = null,
 ) {
     val valid: Boolean get() = customer != null && lines.isNotEmpty() &&
-        lines.all { line -> line.quantity.toIntOrNull()?.let { it in 1..minOf(line.stock, 99_999) } == true }
+            lines.all { line -> line.quantity.toIntOrNull()?.let { it in 1..minOf(line.stock, 99_999) } == true }
+    val total: BigDecimal get() = lines.sumOf { it.subtotal }
 }
 
 internal data class NewOrderUi(

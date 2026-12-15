@@ -98,6 +98,7 @@ internal fun NewOrderScreen(
                             modifier = Modifier.fillMaxWidth(), label = { Text("Cantidad") }, enabled = editable,
                             singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         )
+                        Text("${line.quantity.toIntOrNull() ?: 0} × ${money(line.price)} = ${money(line.subtotal.toPlainString())}")
                         if (editable) TextButton({ model.remove(line.productId) }) { Text("Quitar producto") }
                     }
                 }
@@ -132,11 +133,7 @@ internal fun NewOrderScreen(
         if (created == null) {
             Surface(tonalElevation = 3.dp) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    val total = draft.lines.sumOf { line ->
-                        (line.price.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO) *
-                            (line.quantity.toIntOrNull() ?: 0).toBigDecimal()
-                    }
-                    if (draft.lines.isNotEmpty()) DataRow("Total estimado", money(total.toPlainString()))
+                    if (draft.lines.isNotEmpty()) DataRow("Total estimado", money(draft.total.toPlainString()))
                     if (draft.requestKey != null && ui.error == null && !ui.sending) {
                         InfoLine("Hay un envío por confirmar. Reintenta el mismo pedido.", R.drawable.ic_warning, Amber)
                     }
