@@ -91,13 +91,18 @@ internal fun NewOrderScreen(
                 }
                 item("lines") { SectionHeading("Productos del pedido") }
                 items(draft.lines, key = { "line-${it.productId}" }) { line ->
+                    val lineError = line.quantityError()
                     Panel {
                         RowTitle(line.name, "${line.sku} · ${money(line.price)} · ${line.stock} disponibles")
                         OutlinedTextField(
                             line.quantity, { model.quantity(line.productId, it.filter(Char::isDigit).take(5)) },
                             modifier = Modifier.fillMaxWidth(), label = { Text("Cantidad") }, enabled = editable,
+                            isError = lineError != null,
                             singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         )
+                        // Error de cantidad junto al producto
+                        lineError?.let { InfoLine(it, R.drawable.ic_warning, Amber) }
+                        // Subtotal de la línea
                         Text("${line.quantity.toIntOrNull() ?: 0} × ${money(line.price)} = ${money(line.subtotal.toPlainString())}")
                         if (editable) TextButton({ model.remove(line.productId) }) { Text("Quitar producto") }
                     }
@@ -133,6 +138,7 @@ internal fun NewOrderScreen(
         if (created == null) {
             Surface(tonalElevation = 3.dp) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                    // Total estimado del pedido
                     if (draft.lines.isNotEmpty()) DataRow("Total estimado", money(draft.total.toPlainString()))
                     if (draft.requestKey != null && ui.error == null && !ui.sending) {
                         InfoLine("Hay un envío por confirmar. Reintenta el mismo pedido.", R.drawable.ic_warning, Amber)
