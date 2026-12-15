@@ -11,13 +11,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecsup.control360mobile.R
 import com.tecsup.control360mobile.domain.CustomerInput
 import com.tecsup.control360mobile.ui.components.*
 import com.tecsup.control360mobile.ui.theme.Amber
 import com.tecsup.control360mobile.viewmodel.*
+import java.math.BigDecimal
 
 @Composable
 internal fun NewOrderScreen(
@@ -139,8 +139,14 @@ internal fun NewOrderScreen(
         if (created == null) {
             Surface(tonalElevation = 3.dp) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    // Total estimado del pedido
-                    if (draft.lines.isNotEmpty()) DataRow("Total estimado", money(draft.total.toPlainString()))
+                    // Subtotal, descuento del 10% (cuando supera S/ 500) y total estimado final
+                    if (draft.lines.isNotEmpty()) {
+                        DataRow("Subtotal", money(draft.rawTotal.toPlainString()))
+                        if (draft.discount > BigDecimal.ZERO) {
+                            DataRow("Descuento (10%)", "- ${money(draft.discount.toPlainString())}")
+                        }
+                        DataRow("Total estimado", money(draft.total.toPlainString()))
+                    }
                     if (draft.requestKey != null && ui.error == null && !ui.sending) {
                         InfoLine("Hay un envío por confirmar. Reintenta el mismo pedido.", R.drawable.ic_warning, Amber)
                     }

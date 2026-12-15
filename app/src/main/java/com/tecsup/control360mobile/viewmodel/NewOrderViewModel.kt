@@ -54,16 +54,19 @@ internal data class OrderDraft(
     // Pedido válido solo si hay cliente, líneas y ninguna línea tiene error de cantidad
     val valid: Boolean get() = customer != null && lines.isNotEmpty() && lines.all { it.quantityError() == null }
 
-    // Total acumulado del pedido
-    val total: BigDecimal get() = lines.sumOf { it.subtotal }
+    // Suma bruta de todas las líneas antes del descuento
+    val rawTotal: BigDecimal get() = lines.sumOf { it.subtotal }
 
-    //
+    // 10% de descuento cuando el subtotal bruto supera S/ 500
     val discount: BigDecimal
         get() = if (rawTotal > BigDecimal("500")) {
             rawTotal.multiply(BigDecimal("0.10"))
         } else {
             BigDecimal.ZERO
         }
+
+    // Total final del pedido aplicando el descuento si corresponde
+    val total: BigDecimal get() = rawTotal - discount
 }
 
 internal data class NewOrderUi(
